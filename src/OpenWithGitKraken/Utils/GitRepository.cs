@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.CompilerServices;
 using EnvDTE;
 using EnvDTE80;
 using Microsoft.VisualStudio.Shell;
@@ -15,20 +16,48 @@ namespace OpenWithGitKraken.Utils
 
             // selection on Project level
             var projectFolder = GetProjectFolder(dte);
-            if (!string.IsNullOrEmpty(projectFolder) && ContainsDotGitFolder(projectFolder))
+            if (!string.IsNullOrEmpty(projectFolder))
             {
-                return projectFolder;
+                if (ContainsDotGitFolder(projectFolder))
+                    return projectFolder;
+
+                if (FindParentGitFolder(projectFolder, out var parentGitFolder))
+                    return parentGitFolder;
             }
 
             // selection on Solution level
             var solutionFolder = GetSolutionFolder(dte);
-            if (!string.IsNullOrEmpty(solutionFolder) && ContainsDotGitFolder(solutionFolder))
+            if (!string.IsNullOrEmpty(solutionFolder))
             {
-                return solutionFolder;
+                if (ContainsDotGitFolder(solutionFolder))
+                    return solutionFolder;
+
+                if (FindParentGitFolder(projectFolder, out var parentGitFolder))
+                    return parentGitFolder;
             }
 
             // no valid .git folder found
             return null;
+        }
+
+        private static bool FindParentGitFolder(string startFolder, out string parentGitFolder)
+        {
+            parentGitFolder = null;
+
+            if (string.IsNullOrEmpty(startFolder))
+                return false;
+
+            var startFolderInfo = new DirectoryInfo(startFolder);
+            if (startFolderInfo.Name == Path.DirectorySeparatorChar.ToString())
+                return false;
+
+            if (FindParentGitFolder(startFolderInfo.Parent?.FullName, out var parentFolder))
+            {
+                parentGitFolder = parentFolder;
+                return true;
+            }
+
+            return false;
         }
 
         private static string GetProjectFolder(DTE2 dte)
@@ -73,7 +102,7 @@ namespace OpenWithGitKraken.Utils
 
             if (dte.Solution != null && !string.IsNullOrEmpty(dte.Solution.FullName))
             {
-                return Directory.Exists(dte.Solution.FullName) ? dte.Solution.FullName : 
+                return Directory.Exists(dte.Solution.FullName) ? dte.Solution.FullName :
                     Path.GetDirectoryName(dte.Solution.FullName);
             }
 
