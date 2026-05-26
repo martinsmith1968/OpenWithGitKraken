@@ -90,8 +90,11 @@ namespace OpenWithGitKraken
 
             try
             {
+                var options = (package as OpenWithGitKrakenPackage)?.Options;
+                var allowSearchParentFolders = options?.AllowSearchParentFolders ?? false;
+
                 var command = $"{Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)}\\gitkraken\\update.exe";
-                var gitFolder = GitRepository.GetFromSelection(_dte);
+                var gitFolder = GitRepository.GetFromSelection(_dte, allowSearchParentFolders);
                 var arguments = $"--processStart=gitkraken.exe --process-start-args=\"-p \"{gitFolder}\"";
 
                 var start = new ProcessStartInfo(command, arguments)

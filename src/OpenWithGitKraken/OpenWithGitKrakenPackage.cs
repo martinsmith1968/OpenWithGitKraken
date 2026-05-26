@@ -1,4 +1,5 @@
 ﻿using Microsoft.VisualStudio.Shell;
+using OpenWithGitKraken.Options;
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -12,6 +13,7 @@ namespace OpenWithGitKraken
     [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
     [Guid(OpenWithGitKrakenPackage.PackageGuidString)]
     [ProvideMenuResource("Menus.ctmenu", 1)]
+    [ProvideOptionPage(typeof(OptionsPage), "Open With GitKraken", "General", 0, 0, true)]
     public sealed class OpenWithGitKrakenPackage : AsyncPackage
     {
         /// <summary>
@@ -20,6 +22,8 @@ namespace OpenWithGitKraken
         public const string PackageGuidString = "bdc0ff4d-06dc-48c1-b8c1-5674a6fc19d0";
 
         #region Package Members
+
+        public OptionsPage Options => (OptionsPage)GetDialogPage(typeof(OptionsPage));
 
         /// <summary>
         /// Initialization of the package

@@ -46,6 +46,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="OpenWithGitKraken.cs" />
+    <Compile Include="Options\OptionsPage.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="OpenWithGitKrakenPackage.cs" />
     <Compile Include="source.extension.cs">
